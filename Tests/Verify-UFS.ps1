@@ -39,6 +39,18 @@ foreach ($token in @('RuntimeInitializeOnLoadMethod', 'OnApplicationPause', 'OnN
     if ($controller -notmatch [regex]::Escape($token)) { throw "Controller token missing: $token" }
 }
 
+# AGP 8+/9 packaging rules (Unity 6.3 ships AGP 9.1.1; 2022.3 ships 7.4.2).
+$libPath = Join-Path $root 'Android/UnityForegroundService.androidlib'
+$gradle = Get-Content -LiteralPath (Join-Path $libPath 'build.gradle') -Raw
+if ($manifest.manifest.HasAttribute('package')) { throw 'Manifest must not declare package=; the namespace lives in build.gradle' }
+if ($gradle -notmatch "(?m)^\s*namespace\s+'com\.unity\.extension\.unityforegroundservice'") { throw 'build.gradle namespace is missing' }
+foreach ($legacy in @('compileSdkVersion\s+\d', 'minSdkVersion\s+\d', 'targetSdk', 'buildToolsVersion', 'androidx\.')) {
+    if ($gradle -match $legacy) { throw "Legacy or unused Gradle declaration remains: $legacy" }
+}
+foreach ($folder in @('.gradle', '.idea', 'build')) {
+    if (Test-Path -LiteralPath (Join-Path $libPath $folder)) { throw "Build or IDE folder must not ship in the package: $folder" }
+}
+
 $package = Get-Content -LiteralPath $packagePath -Raw | ConvertFrom-Json
 if ($package.unity -ne '2022.3') { throw 'Unexpected Unity package version constraint' }
 if (-not $package.dependencies.'com.cysharp.unitask') { throw 'UniTask package dependency is missing' }
