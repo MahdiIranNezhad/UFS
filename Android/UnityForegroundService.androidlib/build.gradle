@@ -1,11 +1,20 @@
 apply plugin: 'com.android.library'
 
+// Unity 6 exports its SDK levels as Gradle properties; 2022.3 does not, so fall back to literals.
+def unityInt = { String name, int fallback ->
+    def value = rootProject.findProperty(name)
+    return (value != null && value.toString().trim().isInteger()) ? value.toString().trim().toInteger() : fallback
+}
+
 android {
-    compileSdkVersion 36
-    buildToolsVersion '34.0.0'
+    // Required by AGP 8+. Must differ from the application ID and from every other module.
+    // The Java package stays com.unity.extension.
+    namespace 'com.unity.extension.unityforegroundservice'
+
+    compileSdk unityInt('unity.compileSdkVersion', 36)
+
     defaultConfig {
-        minSdkVersion 23
-        targetSdkVersion 36
+        minSdk unityInt('unity.minSdkVersion', 23)
     }
 
     buildTypes {
@@ -13,10 +22,9 @@ android {
             consumerProguardFiles 'proguard.txt'
         }
     }
-}
 
-dependencies {
-    implementation "androidx.core:core:1.6.0"
-    implementation "androidx.activity:activity:1.6.1"
-    implementation "androidx.annotation:annotation:1.5.0"
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
 }

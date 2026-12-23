@@ -162,7 +162,7 @@ Add the package through UPM, for example:
 
 ```json
 "com.unity.extension.unityforegroundservice":
-  "https://github.com/MahdiIranNezhad/UFS.git"
+  "https://github.com/MahdiIranNezhad/UFS.git#v1.2.0"
 ```
 
 After upgrading from the old special-use release:
